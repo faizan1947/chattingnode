@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ChatApp</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'JetBrains Mono', monospace;
+      background: #0a0a0a;
+      color: #e0e0e0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    /* JOIN SCREEN */
+    #join-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      animation: fadeIn 0.4s ease;
+    }
+
+    #join-screen h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #00ff88;
+      letter-spacing: -1px;
+    }
+
+    #join-screen p { color: #555; font-size: 0.85rem; }
+
+    #join-screen input {
+      padding: 12px 18px;
+      border-radius: 8px;
+      border: 1px solid #222;
+      background: #111;
+      color: #e0e0e0;
+      font-family: inherit;
+      font-size: 1rem;
+      width: 280px;
+      outline: none;
+      transition: border 0.2s;
+    }
+    #join-screen input:focus { border-color: #00ff88; }
+
+    #join-screen button {
+      padding: 12px 32px;
+      background: #00ff88;
+      color: #0a0a0a;
+      border: none;
+      border-radius: 8px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+    #join-screen button:hover { background: #00cc6a; transform: scale(1.02); }
+
+    /* CHAT SCREEN */
+    #chat-screen {
+      display: none;
+      flex-direction: column;
+      width: 100%;
+      max-width: 700px;
+      height: 90vh;
+      background: #0f0f0f;
+      border: 1px solid #1e1e1e;
+      border-radius: 16px;
+      overflow: hidden;
+      animation: fadeIn 0.4s ease;
+    }
+
+    /* Header */
+    .chat-header {
+      padding: 16px 20px;
+      background: #111;
+      border-bottom: 1px solid #1e1e1e;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .chat-header .title { font-size: 1rem; font-weight: 700; color: #00ff88; }
+    .chat-header .user-badge {
+      font-size: 0.75rem;
+      color: #555;
+      background: #1a1a1a;
+      padding: 4px 10px;
+      border-radius: 20px;
+      border: 1px solid #222;
+    }
+    .online-dot {
+      width: 8px; height: 8px;
+      background: #00ff88;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 6px;
+      animation: pulse 2s infinite;
+    }
+
+    /* Messages */
+    #messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      scrollbar-width: thin;
+      scrollbar-color: #222 transparent;
+    }
+
+    .msg {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      max-width: 80%;
+      animation: slideUp 0.2s ease;
+    }
+    .msg.mine { align-self: flex-end; align-items: flex-end; }
+    .msg.other { align-self: flex-start; }
+
+    .msg .meta {
+      font-size: 0.7rem;
+      color: #444;
+      padding: 0 4px;
+    }
+    .msg.mine .meta { color: #00aa55; }
+
+    .msg .bubble {
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      word-break: break-word;
+    }
+    .msg.mine .bubble {
+      background: #00ff8820;
+      border: 1px solid #00ff8840;
+      color: #e0e0e0;
+      border-bottom-right-radius: 4px;
+    }
+    .msg.other .bubble {
+      background: #1a1a1a;
+      border: 1px solid #252525;
+      color: #ccc;
+      border-bottom-left-radius: 4px;
+    }
+
+    /* Input */
+    .chat-input {
+      padding: 14px 16px;
+      border-top: 1px solid #1e1e1e;
+      display: flex;
+      gap: 10px;
+      background: #111;
+    }
+    .chat-input input {
+      flex: 1;
+      padding: 11px 16px;
+      border-radius: 10px;
+      border: 1px solid #222;
+      background: #0a0a0a;
+      color: #e0e0e0;
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border 0.2s;
+    }
+    .chat-input input:focus { border-color: #00ff88; }
+    .chat-input button {
+      padding: 11px 20px;
+      background: #00ff88;
+      color: #0a0a0a;
+      border: none;
+      border-radius: 10px;
+      font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .chat-input button:hover { background: #00cc6a; }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+  </style>
+</head>
+<body>
+
+  <!-- Join Screen -->
+  <div id="join-screen">
+    <h1>💬 ChatApp</h1>
+    <p>Enter your username to join</p>
+    <input type="text" id="username-input" placeholder="Your username..." maxlength="20"/>
+    <button onclick="joinChat()">Join Chat →</button>
+  </div>
+
+  <!-- Chat Screen -->
+  <div id="chat-screen">
+    <div class="chat-header">
+      <span class="title"><span class="online-dot"></span>ChatApp</span>
+      <span class="user-badge" id="user-label"></span>
+    </div>
+    <div id="messages"></div>
+    <div class="chat-input">
+      <input type="text" id="msg-input" placeholder="Type a message..." />
+      <button onclick="sendMessage()">Send</button>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+    let username = "";
+
+    function joinChat() {
+      const val = document.getElementById("username-input").value.trim();
+      if (!val) return;
+      username = val;
+      document.getElementById("join-screen").style.display = "none";
+      document.getElementById("chat-screen").style.display = "flex";
+      document.getElementById("user-label").textContent = "👤 " + username;
+      document.getElementById("msg-input").focus();
+    }
+
+    document.getElementById("username-input").addEventListener("keydown", e => {
+      if (e.key === "Enter") joinChat();
+    });
+
+    document.getElementById("msg-input").addEventListener("keydown", e => {
+      if (e.key === "Enter") sendMessage();
+    });
+
+    function sendMessage() {
+      const input = document.getElementById("msg-input");
+      const message = input.value.trim();
+      if (!message) return;
+      socket.emit("send_message", { username, message });
+      input.value = "";
+    }
+
+    function formatTime(ts) {
+      const d = new Date(ts);
+      return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function appendMessage(data, mine) {
+      const messages = document.getElementById("messages");
+      const div = document.createElement("div");
+      div.className = "msg " + (mine ? "mine" : "other");
+      div.innerHTML = `
+        <div class="meta">${mine ? "You" : data.username} · ${formatTime(data.timestamp)}</div>
+        <div class="bubble">${data.message}</div>
+      `;
+      messages.appendChild(div);
+      messages.scrollTop = messages.scrollHeight;
+    }
+
+    socket.on("load_messages", (msgs) => {
+      msgs.forEach(m => appendMessage(m, m.username === username));
+    });
+
+    socket.on("receive_message", (data) => {
+      appendMessage(data, data.username === username);
+    });
+  </script>
+</body>
+</html>
